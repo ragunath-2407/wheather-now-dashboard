@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="pcSun" x1="12" y1="12" x2="34" y2="34" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDE047"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+    <linearGradient id="pcCloud" x1="20" y1="28" x2="54" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#CBD5E1"/>
+    </linearGradient>
+  </defs>
+  <circle cx="24" cy="24" r="10" fill="url(#pcSun)"/>
+  <g stroke="#FBBF24" stroke-width="2.5" stroke-linecap="round">
+    <line x1="24" y1="8" x2="24" y2="11.5"/>
+    <line x1="8" y1="24" x2="11.5" y2="24"/>
+    <line x1="12.7" y1="12.7" x2="15.2" y2="15.2"/>
+    <line x1="35.3" y1="12.7" x2="32.8" y2="15.2"/>
+  </g>
+  <path d="M46 50H21C16 50 12 46 12 41C12 36.4 15.4 32.6 19.9 32.1C21.6 26.8 26.6 23 32.5 23C39.8 23 45.7 28.9 45.7 36.2C45.7 36.4 45.7 36.6 45.7 36.8C49.8 37.3 53 40.8 53 45C53 47.8 50.8 50 46 50Z" fill="url(#pcCloud)"/>
+</svg>

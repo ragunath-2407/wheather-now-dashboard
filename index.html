@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WeatherNow — Real-Time Weather Dashboard</title>
+    <meta
+      name="description"
+      content="Real-time weather dashboard built with asynchronous JavaScript and Open-Meteo RESTful APIs featuring live conditions, hourly trends, and 5-day forecasts."
+    />
+    <meta property="og:title" content="WeatherNow — Real-Time Weather Dashboard" />
+    <meta
+      property="og:description"
+      content="Live global weather conditions, 24-hour forecasts, and 5-day outlooks powered by Open-Meteo APIs."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="/assets/icons/logo.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body data-weather="sunny" data-day="day">
+    <div class="atmosphere-backdrop" aria-hidden="true">
+      <div class="atmosphere-orb atmosphere-orb--primary"></div>
+      <div class="atmosphere-orb atmosphere-orb--secondary"></div>
+    </div>
+
+    <a class="skip-link" href="#main-content">Skip to weather dashboard</a>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href="#overview" class="brand-link" aria-label="WeatherNow Home">
+          <img
+            src="/assets/icons/logo.svg"
+            alt=""
+            class="brand-logo"
+            width="34"
+            height="34"
+          />
+          <span class="brand-name">WeatherNow</span>
+        </a>
+
+        <nav class="primary-nav" aria-label="Dashboard sections">
+          <a href="#overview" class="nav-link">Overview</a>
+          <a href="#weather-details" class="nav-link">Weather Details</a>
+          <a href="#hourly-forecast" class="nav-link">Hourly</a>
+          <a href="#five-day-forecast" class="nav-link">5-Day Forecast</a>
+        </nav>
+
+        <div class="header-actions">
+          <button
+            type="button"
+            id="refresh-btn"
+            class="btn btn-primary"
+            aria-label="Refresh current weather data"
+          >
+            <svg
+              class="btn-icon refresh-icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
+              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+              <path d="M16 16h5v5" />
+            </svg>
+            <span>Refresh</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content" class="container main-dashboard">
+      <!-- Search, Location, Units & Theme Toolbar -->
+      <section class="controls-bar glass-surface" aria-label="Search and preferences">
+        <div class="search-cluster">
+          <form id="search-form" class="search-form" novalidate>
+            <label for="city-search-input" class="sr-only">Search city worldwide</label>
+            <div class="search-input-wrap">
+              <svg
+                class="search-field-icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="11" cy="11" r="8" />
+                <path d="m21 21-4.3-4.3" />
+              </svg>
+              <input
+                id="city-search-input"
+                type="search"
+                class="search-input"
+                placeholder="Search any city worldwide..."
+                autocomplete="off"
+                aria-autocomplete="list"
+                aria-controls="search-suggestions"
+                aria-expanded="false"
+              />
+              <button type="submit" id="search-submit-btn" class="btn btn-accent">
+                Search
+              </button>
+            </div>
+
+            <div
+              id="search-suggestions"
+              class="suggestions-dropdown glass-surface"
+              role="listbox"
+              aria-label="Matching cities"
+              hidden
+            ></div>
+          </form>
+
+          <button
+            type="button"
+            id="location-btn"
+            class="btn btn-secondary"
+            aria-label="Use my current location"
+          >
+            <svg
+              class="btn-icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <polygon points="3 11 22 2 13 21 11 13 3 11" />
+            </svg>
+            <span>Use My Location</span>
+          </button>
+        </div>
+
+        <div class="preferences-cluster">
+          <div class="unit-toggle" role="group" aria-label="Temperature unit">
+            <button
+              type="button"
+              id="unit-c-btn"
+              class="unit-btn is-active"
+              data-unit="C"
+              aria-pressed="true"
+            >
+              °C
+            </button>
+            <button
+              type="button"
+              id="unit-f-btn"
+              class="unit-btn"
+              data-unit="F"
+              aria-pressed="false"
+            >
+              °F
+            </button>
+          </div>
+
+          <button
+            type="button"
+            id="theme-toggle-btn"
+            class="btn btn-secondary theme-toggle-btn"
+            aria-label="Switch to dark mode"
+            aria-pressed="false"
+          >
+            <svg
+              id="theme-icon-sun"
+              class="btn-icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              hidden
+            >
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2" />
+              <path d="M12 20v2" />
+              <path d="m4.93 4.93 1.41 1.41" />
+              <path d="m17.66 17.66 1.41 1.41" />
+              <path d="M2 12h2" />
+              <path d="M20 12h2" />
+              <path d="m6.34 17.66-1.41 1.41" />
+              <path d="m19.07 4.93-1.41 1.41" />
+            </svg>
+            <svg
+              id="theme-icon-moon"
+              class="btn-icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+            </svg>
+            <span id="theme-toggle-label">Dark Mode</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Recent Searches Strip -->
+      <section class="recent-searches-bar" aria-label="Recent city searches">
+        <div class="recent-header">
+          <span class="recent-label">Recent Searches</span>
+          <button
+            type="button"
+            id="clear-history-btn"
+            class="text-action-btn"
+            hidden
+          >
+            Clear History
+          </button>
+        </div>
+        <div id="recent-searches-list" class="recent-list">
+          <p class="recent-empty">Search a city to build your quick-access list.</p>
+        </div>
+      </section>
+
+      <!-- Status Banners: Loading & Error -->
+      <div
+        id="loading-banner"
+        class="status-banner status-loading glass-surface"
+        role="status"
+        aria-live="polite"
+        hidden
+      >
+        <span class="spinner" aria-hidden="true"></span>
+        <span id="loading-message">Fetching real-time weather data...</span>
+      </div>
+
+      <div
+        id="error-banner"
+        class="status-banner status-error"
+        role="alert"
+        aria-live="assertive"
+        hidden
+      >
+        <div class="error-content">
+          <svg
+            class="error-icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="8" x2="12" y2="12" />
+            <line x1="12" y1="16" x2="12.01" y2="16" />
+          </svg>
+          <p id="error-message" class="error-text"></p>
+        </div>
+        <div class="error-actions">
+          <button type="button" id="retry-btn" class="btn btn-retry">Retry</button>
+          <button
+            type="button"
+            id="dismiss-error-btn"
+            class="btn btn-ghost-light"
+            aria-label="Dismiss error notification"
+          >
+            Dismiss
+          </button>
+        </div>
+      </div>
+
+      <!-- Empty / Initial State before data loads (fallback if initial load fails) -->
+      <section id="empty-state-panel" class="empty-state-card glass-surface" hidden>
+        <h2>Ready to check the sky</h2>
+        <p>
+          Search for any city worldwide or use your device location to inspect live weather
+          conditions, hourly changes, and a 5-day outlook.
+        </p>
+      </section>
+
+      <!-- Primary Dashboard Content -->
+      <div id="dashboard-content" class="dashboard-content">
+        <!-- Hero Overview -->
+        <section id="overview" class="hero-card glass-surface" aria-labelledby="current-city-name">
+          <div class="hero-primary">
+            <div class="hero-location-block">
+              <div class="hero-location-heading">
+                <h1 id="current-city-name" class="hero-city">Loading city...</h1>
+                <p id="current-country-name" class="hero-country">--</p>
+              </div>
+              <div class="hero-time-meta">
+                <span id="current-date-time" class="meta-item">--</span>
+                <span class="meta-sep" aria-hidden="true">·</span>
+                <span id="last-updated-time" class="meta-item">Updated --</span>
+              </div>
+            </div>
+
+            <div class="hero-temp-row">
+              <div class="hero-temp-display">
+                <span id="hero-temperature" class="hero-temp-value tabular-nums">--</span>
+                <span id="hero-temp-unit" class="hero-temp-unit">°C</span>
+              </div>
+              <div class="hero-condition-summary">
+                <p id="hero-condition-text" class="hero-condition-label">--</p>
+                <p class="hero-feels-like">
+                  Feels like <span id="hero-feels-like-value" class="tabular-nums">--°C</span>
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-visual">
+            <div class="hero-icon-frame">
+              <img
+                id="hero-weather-icon"
+                src="/assets/icons/clear-day.svg"
+                alt="Current weather condition icon"
+                class="hero-weather-icon"
+                width="136"
+                height="136"
+              />
+            </div>
+            <p id="hero-day-night-caption" class="hero-solar-caption">--</p>
+          </div>
+        </section>
+
+        <!-- 7 Advanced Weather Information Cards -->
+        <section id="weather-details" class="section-block" aria-labelledby="details-heading">
+          <div class="section-header">
+            <h2 id="details-heading" class="section-title">Current Weather Conditions</h2>
+            <p class="section-subtitle">Live atmospheric readings from Open-Meteo</p>
+          </div>
+          <div id="weather-cards-grid" class="metrics-grid"></div>
+        </section>
+
+        <!-- Hourly Weather Forecast -->
+        <section id="hourly-forecast" class="section-block" aria-labelledby="hourly-heading">
+          <div class="section-header">
+            <div>
+              <h2 id="hourly-heading" class="section-title">Hourly Forecast</h2>
+              <p class="section-subtitle">Next 24 hours · local city time</p>
+            </div>
+            <div class="scroll-controls" aria-label="Scroll hourly forecast">
+              <button
+                type="button"
+                id="hourly-prev-btn"
+                class="scroll-btn"
+                aria-label="Scroll hourly forecast left"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="m15 18-6-6 6-6" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                id="hourly-next-btn"
+                class="scroll-btn"
+                aria-label="Scroll hourly forecast right"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="m9 18 6-6-6-6" />
+                </svg>
+              </button>
+            </div>
+          </div>
+          <div
+            id="hourly-forecast-list"
+            class="hourly-strip glass-surface"
+            tabindex="0"
+            aria-label="24-hour weather forecast"
+          ></div>
+        </section>
+
+        <!-- 5-Day Weather Forecast -->
+        <section id="five-day-forecast" class="section-block" aria-labelledby="daily-heading">
+          <div class="section-header">
+            <div>
+              <h2 id="daily-heading" class="section-title">5-Day Forecast</h2>
+              <p class="section-subtitle">Daily temperature range, conditions, sunrise and sunset</p>
+            </div>
+          </div>
+          <div id="daily-forecast-list" class="daily-grid"></div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="footer-brand">
+          <span class="footer-title">WeatherNow</span>
+          <span class="meta-sep" aria-hidden="true">·</span>
+          <span class="footer-copy">Real-Time Weather Dashboard</span>
+        </div>
+        <p class="footer-attribution">
+          Weather and geocoding data provided by
+          <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>
+        </p>
+      </div>
+    </footer>
+
+    <script type="module" src="/script.js"></script>
+  </body>
+</html>

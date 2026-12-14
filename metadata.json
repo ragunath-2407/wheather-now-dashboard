@@ -1,0 +1,6 @@
+{
+  "name": "WeatherNow",
+  "description": "Real-time weather dashboard built with HTML5, CSS3, and Vanilla ES6+ JavaScript using Open-Meteo RESTful APIs.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": []
+}
